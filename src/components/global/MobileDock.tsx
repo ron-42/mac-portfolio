@@ -7,7 +7,7 @@ export default function MobileDock() {
   };
 
   const handleGithubClick = () => {
-    window.open('https://github.com/johndoe', '_blank');
+    window.open('https://github.com/ron-42', '_blank');
   };
 
   const handleSpotifyClick = () => {
