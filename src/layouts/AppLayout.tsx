@@ -37,9 +37,7 @@ export default function Desktop({ initialBg, backgroundMap }: AppLayoutProps) {
         <MacToolbar />
       </div>
 
-      <div className='relative z-0 flex items-center justify-center h-[calc(100vh-10rem)] md:h-[calc(100vh-1.5rem)] pt-6'>
-        <MacTerminal />
-      </div>
+      <MacTerminal />
 
       <MobileDock />
       <DesktopDock />

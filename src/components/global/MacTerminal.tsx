@@ -11,6 +11,11 @@ type ChatHistory = {
   input: string;
 };
 
+type Position = {
+  x: number;
+  y: number;
+};
+
 // Customize these placeholder messages for the input field
 const PLACEHOLDER_MESSAGES = [
   "Type your question...",
@@ -29,6 +34,9 @@ export default function MacTerminal() {
   const [placeholder, setPlaceholder] = useState("");
   const [currentPlaceholderIndex, setCurrentPlaceholderIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [position, setPosition] = useState<Position>({ x: 100, y: 100 });
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStart, setDragStart] = useState<Position>({ x: 0, y: 0 });
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -40,7 +48,7 @@ export default function MacTerminal() {
         if (placeholder.length === 0) {
           setIsDeleting(false);
           setCurrentPlaceholderIndex(
-            (prev) => (prev + 1) % PLACEHOLDER_MESSAGES.length
+            (prev) => (prev + 1) % PLACEHOLDER_MESSAGES.length,
           );
           timeout = setTimeout(animatePlaceholder, 400);
         } else {
@@ -61,6 +69,39 @@ export default function MacTerminal() {
 
     return () => clearTimeout(timeout);
   }, [placeholder, isDeleting, currentPlaceholderIndex]);
+
+  // Simple drag handlers
+  const handleMouseDown = (e: React.MouseEvent) => {
+    setIsDragging(true);
+    setDragStart({
+      x: e.clientX - position.x,
+      y: e.clientY - position.y,
+    });
+  };
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!isDragging) return;
+      setPosition({
+        x: e.clientX - dragStart.x,
+        y: e.clientY - dragStart.y,
+      });
+    };
+
+    const handleMouseUp = () => {
+      setIsDragging(false);
+    };
+
+    if (isDragging) {
+      document.addEventListener("mousemove", handleMouseMove);
+      document.addEventListener("mouseup", handleMouseUp);
+    }
+
+    return () => {
+      document.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseup", handleMouseUp);
+    };
+  }, [isDragging, dragStart]);
 
   // Customize this welcome message with your information
   const welcomeMessage = `Welcome to My Portfolio
@@ -91,23 +132,24 @@ Q: "Where do you live?"
 A: "I live in Ahemdabad, India"
 
 Q: "What's your background?"
-A: "I'm a AI/ML Engineer with experience in React, Next.js, and Node.js"
+A: "I'm a AI/ML Engineer with experience in Generative AI, Agentic AI, Machine Learning and Deep Learning"
 
 Q: "How old are you?"
-A: "I'm 34 years old"
+A: "I'm 22 years old"
 
 Core details about me:
-- I'm 34 years old
-- I live in Austin, TX
+- I'm 22 years old
+- I live in Ahmedabad, India
 - I'm a AI/ML Engineer
-- My email is john@johndoe.com
-- I was born in 1991
-- I was born in Austin, TX
+- My email is hello@iamronak.dev
+- I was born in 2003
 
 My technical expertise:
-- Full Stack Development
-- React, Express, Node, Astro, JavaScript, TypeScript
-- Node.js/Express
+- Generative and Agentic AI, Machine Learning, Deep Learning
+- Python, JavaScript
+- PyTorch, TensorFlow, SKLearn 
+- Langchain, Langgraph, LlamaIndex, Agno, RAG, Agentic RAG, Graph RAG
+- No code/ Low code tools: N8N, Flowise, Dify
 
 Response rules:
 1. ALWAYS use first-person (I, me, my)
@@ -116,7 +158,7 @@ Response rules:
 4. Use markdown formatting when appropriate
 5. Maintain a friendly, conversational tone
 
-If a question is unrelated to my work or portfolio, say: "That's outside my area of expertise. Feel free to email me at john@johndoe.com and we can discuss further!"`;
+If a question is unrelated to my work or portfolio, say: "That's outside my area of expertise. Feel free to email me at hello@iamronak.dev and we can discuss further!"`;
 
   useEffect(() => {
     setChatHistory((prev) => ({
@@ -193,8 +235,14 @@ If a question is unrelated to my work or portfolio, say: "That's outside my area
   };
 
   return (
-    <div className="bg-black/75 w-[600px] h-[400px] rounded-lg overflow-hidden shadow-lg mx-4 sm:mx-0">
-      <div className="bg-gray-800 h-6 flex items-center space-x-2 px-4">
+    <div
+      className="fixed bg-black/75 w-[600px] h-[400px] rounded-lg overflow-hidden shadow-lg select-none"
+      style={{ left: `${position.x}px`, top: `${position.y}px` }}
+    >
+      <div
+        className="bg-gray-800 h-6 flex items-center space-x-2 px-4 cursor-move"
+        onMouseDown={handleMouseDown}
+      >
         <div className="w-3 h-3 rounded-full bg-red-500"></div>
         <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
         <div className="w-3 h-3 rounded-full bg-green-500"></div>
